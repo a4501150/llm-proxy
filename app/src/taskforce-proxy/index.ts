@@ -20,11 +20,13 @@ const taskforceHandler = createReverseProxy({
  * serves the same self-hosted models (deployment picked from the body model)
  * with lighter gateway constraints: 900s read timeout (taskforce: 300s),
  * two retries, and the target circuit breaker disabled — gate sheds surface
- * as 503s instead of breaker-ejected 502s. Same VAK auth as /taskforce.
+ * as 503s instead of breaker-ejected 502s. Uses the public perimeter host
+ * (ai-gateway.spotify.com, valid *.spotify.com cert, works without VPN)
+ * with the same VAK auth as /taskforce.
  */
 const snipeHandler = createReverseProxy({
   providerId: 'taskforce',
-  upstreamBaseUrl: 'https://hendrix-genai.spotify.net/snipe/hendrix',
+  upstreamBaseUrl: 'https://ai-gateway.spotify.com/snipe/hendrix',
   stripPrefix: '/snipe',
   requestIdPrefix: 'snipe'
 })

@@ -57,6 +57,29 @@ export interface ReverseProxyConfig {
   skipClientAuth?: boolean
 }
 
+function formatProxyError(err: unknown): { message: string; cause?: string } {
+  const base = err instanceof Error ? err.message : String(err)
+  if (err instanceof Error && 'cause' in err) {
+    const rawCause = (err as { cause?: unknown }).cause
+    if (rawCause != null) {
+      let detail: string
+      if (rawCause instanceof Error) {
+        const code =
+          'code' in rawCause && typeof (rawCause as { code?: unknown }).code === 'string'
+            ? (rawCause as { code: string }).code
+            : undefined
+        detail = code && !rawCause.message.includes(code) ? `${code}: ${rawCause.message}` : rawCause.message
+      } else {
+        detail = String(rawCause)
+      }
+      if (detail) {
+        return { message: `${base} (${detail})`, cause: detail }
+      }
+    }
+  }
+  return { message: base }
+}
+
 function getClientIP(req: express.Request): string {
   const forwarded = req.headers['x-forwarded-for']
   if (typeof forwarded === 'string') return forwarded.split(',')[0].trim()
@@ -311,10 +334,11 @@ export function createReverseProxy(config: ReverseProxyConfig): express.RequestH
       })
     } catch (err: unknown) {
       const duration = Date.now() - startTime
-      const message = err instanceof Error ? err.message : String(err)
+      const { message, cause } = formatProxyError(err)
       logger.error(`${config.requestIdPrefix} proxy error`, {
         requestId,
         error: message,
+        ...(cause ? { cause } : {}),
         duration: `${duration}ms`
       })
 
