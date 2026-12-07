@@ -1,0 +1,27 @@
+{
+  "host": "localhost",
+  "port": 3030,
+  "public": "./public/",
+  "origins": [
+    "http://localhost:3030"
+  ],
+  "users": [
+    {
+      "username": "",
+      "secret": ""
+    }
+  ],
+  "vertex":{
+    "location": "",
+    "project": ""
+  },
+  "claudeAttribution": {
+    "enabled": true,
+    "userAgent": "claude-cli/2.1.280 (external, cli)",
+    "anthropicBetaStrip": [],
+    "anthropicBetaAppend": [],
+    "injectSystemBlocks": true,
+    "signBillingCch": true,
+    "clientRequestId": "on"
+  }
+}
